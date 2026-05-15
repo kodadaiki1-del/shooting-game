@@ -233,7 +233,7 @@ function buildPalette() {
   });
   const eraser = document.createElement('div');
   eraser.id = 'eraser-btn';
-  eraser.textContent = '✏️';
+  eraser.textContent = '🧹';
   eraser.title = '消しゴム';
   eraser.addEventListener('click', () => {
     isErasing = true;
@@ -702,11 +702,14 @@ function render() {
     } else {
       // Draw player pixel art
       gctx.save();
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = 30; offCanvas.height = 30;
-      offCanvas.getContext('2d').putImageData(playerImg, 0, 0);
+      if (!_playerOffCanvas) {
+        _playerOffCanvas = document.createElement('canvas');
+        _playerOffCanvas.width = 30; _playerOffCanvas.height = 30;
+        _playerOffCtx = _playerOffCanvas.getContext('2d');
+      }
+      _playerOffCtx.putImageData(playerImg, 0, 0);
       gctx.shadowBlur = 12; gctx.shadowColor = '#44aaff';
-      gctx.drawImage(offCanvas, px, py, 30, 30);
+      gctx.drawImage(_playerOffCanvas, px, py, 30, 30);
       gctx.shadowBlur = 0;
       gctx.restore();
     }
