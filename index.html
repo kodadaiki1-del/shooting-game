@@ -676,27 +676,78 @@ function render() {
 
   // Enemies
   s.enemies.forEach(en => {
-    gctx.fillStyle = en.color;
+    gctx.save();
+
+    // Horns
     gctx.shadowBlur = 10; gctx.shadowColor = en.color;
-    // Simple alien body
+    gctx.fillStyle = en.color;
     gctx.beginPath();
-    gctx.roundRect(en.x, en.y, en.w, en.h, 6);
-    gctx.fill();
-    // Eyes
-    gctx.fillStyle = '#000';
+    gctx.moveTo(en.x + en.w * 0.18, en.y + en.h * 0.08);
+    gctx.lineTo(en.x + en.w * 0.08, en.y - en.h * 0.28);
+    gctx.lineTo(en.x + en.w * 0.38, en.y + en.h * 0.08);
+    gctx.closePath(); gctx.fill();
+    gctx.beginPath();
+    gctx.moveTo(en.x + en.w * 0.62, en.y + en.h * 0.08);
+    gctx.lineTo(en.x + en.w * 0.92, en.y - en.h * 0.28);
+    gctx.lineTo(en.x + en.w * 0.82, en.y + en.h * 0.08);
+    gctx.closePath(); gctx.fill();
+
+    // Angular body
+    gctx.beginPath();
+    gctx.moveTo(en.x + en.w * 0.08, en.y);
+    gctx.lineTo(en.x + en.w * 0.92, en.y);
+    gctx.lineTo(en.x + en.w,        en.y + en.h * 0.65);
+    gctx.lineTo(en.x + en.w * 0.82, en.y + en.h);
+    gctx.lineTo(en.x + en.w * 0.18, en.y + en.h);
+    gctx.lineTo(en.x,               en.y + en.h * 0.65);
+    gctx.closePath(); gctx.fill();
     gctx.shadowBlur = 0;
-    const eyeY = en.y + en.h * 0.35;
-    gctx.beginPath(); gctx.arc(en.x + en.w*0.28, eyeY, 3, 0, Math.PI*2); gctx.fill();
-    gctx.beginPath(); gctx.arc(en.x + en.w*0.72, eyeY, 3, 0, Math.PI*2); gctx.fill();
-    gctx.fillStyle = '#fff';
-    gctx.beginPath(); gctx.arc(en.x + en.w*0.3, eyeY-1, 1.2, 0, Math.PI*2); gctx.fill();
-    gctx.beginPath(); gctx.arc(en.x + en.w*0.74, eyeY-1, 1.2, 0, Math.PI*2); gctx.fill();
+
+    // Dark face overlay
+    gctx.fillStyle = 'rgba(0,0,0,0.38)';
+    gctx.beginPath();
+    gctx.moveTo(en.x + en.w * 0.12, en.y + en.h * 0.1);
+    gctx.lineTo(en.x + en.w * 0.88, en.y + en.h * 0.1);
+    gctx.lineTo(en.x + en.w * 0.78, en.y + en.h * 0.78);
+    gctx.lineTo(en.x + en.w * 0.22, en.y + en.h * 0.78);
+    gctx.closePath(); gctx.fill();
+
+    // Angry glowing eyes (triangles slanted inward)
+    gctx.shadowBlur = 10; gctx.shadowColor = '#ff1100';
+    gctx.fillStyle = '#ff2200';
+    gctx.beginPath();
+    gctx.moveTo(en.x + en.w * 0.13, en.y + en.h * 0.48);
+    gctx.lineTo(en.x + en.w * 0.15, en.y + en.h * 0.22);
+    gctx.lineTo(en.x + en.w * 0.43, en.y + en.h * 0.40);
+    gctx.closePath(); gctx.fill();
+    gctx.beginPath();
+    gctx.moveTo(en.x + en.w * 0.87, en.y + en.h * 0.48);
+    gctx.lineTo(en.x + en.w * 0.85, en.y + en.h * 0.22);
+    gctx.lineTo(en.x + en.w * 0.57, en.y + en.h * 0.40);
+    gctx.closePath(); gctx.fill();
+    gctx.shadowBlur = 0;
+
+    // Mouth (dark gap)
+    gctx.fillStyle = '#000';
+    gctx.fillRect(en.x + en.w * 0.22, en.y + en.h * 0.57, en.w * 0.56, en.h * 0.2);
+
+    // Fangs
+    gctx.fillStyle = '#dddddd';
+    [0.24, 0.36, 0.52, 0.64].forEach(fx => {
+      gctx.beginPath();
+      gctx.moveTo(en.x + en.w * fx,        en.y + en.h * 0.57);
+      gctx.lineTo(en.x + en.w * (fx + 0.06), en.y + en.h * 0.76);
+      gctx.lineTo(en.x + en.w * (fx + 0.12), en.y + en.h * 0.57);
+      gctx.closePath(); gctx.fill();
+    });
+
     // HP bar
     if (en.maxHp > 1) {
       gctx.fillStyle = '#444'; gctx.fillRect(en.x, en.y - 6, en.w, 4);
-      gctx.fillStyle = '#44ff44'; gctx.fillRect(en.x, en.y - 6, en.w * (en.hp/en.maxHp), 4);
+      gctx.fillStyle = '#ff4444'; gctx.fillRect(en.x, en.y - 6, en.w * (en.hp / en.maxHp), 4);
     }
-    gctx.shadowBlur = 0;
+
+    gctx.restore();
   });
 
   // Player (drawn image)
