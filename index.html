@@ -176,10 +176,9 @@
         <div id="bomb-count">残り: 3個</div>
       </div>
       <div id="hud-keys">
-        ← → キー: 移動<br>
-        スペース: 発射<br>
+        矢印キー: 移動<br>
         B キー: ボム<br>
-        ← → タッチでも移動
+        タッチ: 画面四隅で移動
       </div>
     </div>
   </div>
@@ -233,7 +232,7 @@ function buildPalette() {
   });
   const eraser = document.createElement('div');
   eraser.id = 'eraser-btn';
-  eraser.textContent = '✏️';
+  eraser.textContent = '🧹';
   eraser.title = '消しゴム';
   eraser.addEventListener('click', () => {
     isErasing = true;
@@ -343,8 +342,7 @@ document.getElementById('btn-start').addEventListener('click', () => {
 
 document.getElementById('btn-retry').addEventListener('click', () => {
   document.getElementById('screen-gameover').style.display = 'none';
-  document.getElementById('screen-game').classList.remove('hidden');
-  startGame();
+  document.getElementById('screen-draw').classList.remove('hidden');
 });
 
 document.getElementById('bomb-btn').addEventListener('click', () => useBomb());
@@ -388,17 +386,21 @@ window.addEventListener('keydown', e => {
 window.addEventListener('keyup', e => { if (gameState) gameState.keys[e.key] = false; });
 
 // Touch controls
-let touchLeft = false, touchRight = false;
+let touchLeft = false, touchRight = false, touchUp = false, touchDown = false;
 gameCanvas.addEventListener('touchstart', e => {
   e.preventDefault();
   const rect = gameCanvas.getBoundingClientRect();
+  const scaleX = W / rect.width;
+  const scaleY = H / rect.height;
   for (const t of e.changedTouches) {
-    const x = t.clientX - rect.left;
+    const x = (t.clientX - rect.left) * scaleX;
+    const y = (t.clientY - rect.top) * scaleY;
     if (x < W / 2) touchLeft = true; else touchRight = true;
+    if (y < H / 2) touchUp = true; else touchDown = true;
   }
 }, {passive: false});
-gameCanvas.addEventListener('touchend', e => {
-  touchLeft = false; touchRight = false;
+gameCanvas.addEventListener('touchend', () => {
+  touchLeft = false; touchRight = false; touchUp = false; touchDown = false;
 });
 
 function useBomb() {
@@ -477,10 +479,13 @@ function update() {
   s.stars.forEach(st => { st.y += st.speed; if (st.y > H) st.y = 0; });
 
   // Player movement
-  let dx = 0;
-  if (s.keys['ArrowLeft'] || s.keys['a'] || s.keys['A'] || touchLeft) dx = -s.player.speed;
-  if (s.keys['ArrowRight'] || s.keys['d'] || s.keys['D'] || touchRight) dx = s.player.speed;
+  let dx = 0, dy = 0;
+  if (s.keys['ArrowLeft']  || s.keys['a'] || s.keys['A'] || touchLeft)  dx = -s.player.speed;
+  if (s.keys['ArrowRight'] || s.keys['d'] || s.keys['D'] || touchRight) dx =  s.player.speed;
+  if (s.keys['ArrowUp']    || s.keys['w'] || s.keys['W'] || touchUp)    dy = -s.player.speed;
+  if (s.keys['ArrowDown']  || s.keys['s'] || s.keys['S'] || touchDown)  dy =  s.player.speed;
   s.player.x = Math.max(0, Math.min(W - s.player.w, s.player.x + dx));
+  s.player.y = Math.max(0, Math.min(H - s.player.h, s.player.y + dy));
 
   // Auto-shoot
   if (s.shootCooldown > 0) s.shootCooldown--;
@@ -702,11 +707,14 @@ function render() {
     } else {
       // Draw player pixel art
       gctx.save();
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = 30; offCanvas.height = 30;
-      offCanvas.getContext('2d').putImageData(playerImg, 0, 0);
+      if (!_playerOffCanvas) {
+        _playerOffCanvas = document.createElement('canvas');
+        _playerOffCanvas.width = 30; _playerOffCanvas.height = 30;
+        _playerOffCtx = _playerOffCanvas.getContext('2d');
+      }
+      _playerOffCtx.putImageData(playerImg, 0, 0);
       gctx.shadowBlur = 12; gctx.shadowColor = '#44aaff';
-      gctx.drawImage(offCanvas, px, py, 30, 30);
+      gctx.drawImage(_playerOffCanvas, px, py, 30, 30);
       gctx.shadowBlur = 0;
       gctx.restore();
     }
